@@ -1,34 +1,44 @@
-// webapp/script.js
 // Telegram Web App obyektini olish
 const tg = window.Telegram.WebApp;
-tg.expand(); // Ekranning hammasini egallash
+
+// Ekranning hammasini egallash
+try {
+    tg.expand();
+    tg.ready();
+} catch (e) {
+    console.log("Telegram tashqarisida ochildi");
+}
 
 // Foydalanuvchi ma'lumotlarini olish
 const user = tg.initDataUnsafe?.user;
 if (user) {
-    document.getElementById('username').innerText = `Xush kelibsiz, ${user.first_name}!`;
+    document.getElementById('username').innerText = `Xush kelibsiz, ${user.first_name}! 👋`;
+} else {
+    document.getElementById('username').innerText = `Xush kelibsiz! 👋`;
 }
 
-// Namuna: Bazadan akkauntlarni olish (Hozircha qo'lda yozdik, keyin API orqali ulanadi)
+// Namuna: Akkauntlar (chiroyli rasmlar bilan)
 const accounts = [
     {
         id: 1,
         title: "EA FC 24 PS5",
-        desc: "Div 1, 1M coin, Messi bor",
+        desc: "Divizion 1, 1M coin, akkaunt to'liq toza. Barcha o'yinchilar bor.",
         price: "150,000 so'm",
-        image: "https://via.placeholder.com/300x150/1a2b4c/ffffff?text=EA+FC+24"
+        image: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop" // Chiroyli futbol rasmi
     },
     {
         id: 2,
         title: "FC Mobile Akkaunt",
-        desc: "110 OVR, 5000 gem",
+        desc: "110 OVR, 5000 gem, noyob o'yinchilar to'plami.",
         price: "80,000 so'm",
-        image: "https://via.placeholder.com/300x150/1a2b4c/ffffff?text=FC+Mobile"
+        image: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=80&w=600&auto=format&fit=crop" 
     }
 ];
 
 // HTML ga chiqarish
 const catalog = document.getElementById('catalog');
+catalog.innerHTML = ""; // Tozalash
+
 accounts.forEach(acc => {
     const card = document.createElement('div');
     card.className = 'card';
@@ -41,9 +51,15 @@ accounts.forEach(acc => {
     catalog.appendChild(card);
 });
 
-// Sotib olish tugmasi bosilganda
+// Sotib olish funksiyasi
 function buyAccount(id) {
-    tg.showAlert(`Siz ${id}-akkauntni sotib olmoqchisiz! (To'lov tizimi ulanadi)`);
-    // Bu yerda backendga ma'lumot yuborish kodi bo'ladi
-    // tg.sendData(JSON.stringify({ action: "buy", id: id }));
+    if (window.Telegram.WebApp) {
+        tg.sendData(JSON.stringify({
+            action: "buy_account",
+            account_id: id
+        }));
+        tg.close();
+    } else {
+        alert("Sotib olish uchun Telegram botdan foydalaning!");
+    }
 }
